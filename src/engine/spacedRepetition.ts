@@ -211,3 +211,54 @@ export function getUrgentReviewQueue(
     return scoreA - scoreB;
   });
 }
+
+export interface StageTimelineNode {
+  stage: RevisionStage;
+  plannedDate: string;
+  state: 'evaluated' | 'current' | 'upcoming';
+  attempt?: ReviewAttempt;
+}
+
+/**
+ * Construit la frise des 7 paliers (J0 -> J+60) d'une notion avec les dates prévues
+ * et les évaluations déjà saisies.
+ */
+export function buildStageSchedule(
+  item: RevisionItem,
+  allAttempts: ReviewAttempt[]
+): StageTimelineNode[] {
+  const itemAttempts = getItemAttempts(item.id, allAttempts);
+  const currentIdx = Math.max(0, STAGE_ORDER.indexOf(item.currentStage));
+  const currentDays = STAGE_DAYS[item.currentStage];
+
+  return STAGE_ORDER.map((stage, idx) => {
+    const matchingAttempts = itemAttempts.filter((a) => a.stage === stage);
+    const latestForStage = matchingAttempts[matchingAttempts.length - 1];
+
+    if (idx === currentIdx) {
+      return {
+        stage,
+        plannedDate: item.nextReviewDate,
+        state: 'current',
+        attempt: latestForStage,
+      };
+    }
+
+    if (idx < currentIdx) {
+      return {
+        stage,
+        plannedDate: latestForStage?.date ?? item.nextReviewDate,
+        state: 'evaluated',
+        attempt: latestForStage,
+      };
+    }
+
+    const deltaDays = STAGE_DAYS[stage] - currentDays;
+    return {
+      stage,
+      plannedDate: addDays(item.nextReviewDate, deltaDays),
+      state: 'upcoming',
+      attempt: latestForStage,
+    };
+  });
+}

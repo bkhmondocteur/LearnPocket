@@ -1730,3 +1730,66 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* Frise interactive des paliers J0 -> J+60 */
+.lp-stage-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.lp-stage-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-surface-muted);
+  color: var(--lp-text-muted);
+  font-size: 0.7rem;
+  line-height: 1.2;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.lp-stage-chip:hover {
+  border-color: var(--lp-primary);
+  transform: translateY(-1px);
+}
+
+.lp-stage-chip-name {
+  font-weight: 700;
+}
+
+.lp-stage-chip-meta {
+  font-size: 0.66rem;
+  opacity: 0.9;
+}
+
+.lp-stage-chip.is-current {
+  border-color: var(--lp-primary);
+  background: var(--lp-primary-soft);
+  color: var(--lp-primary);
+  box-shadow: 0 0 0 1px var(--lp-primary);
+}
+
+.lp-stage-chip.is-evaluated.is-high {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
+.lp-stage-chip.is-evaluated.is-mid {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.lp-stage-chip.is-evaluated.is-low {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}

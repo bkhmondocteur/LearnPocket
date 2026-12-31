@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import {
+  buildStageSchedule,
   getItemAttempts,
   getItemTrend,
   getSheetAverageScore,
@@ -365,6 +366,48 @@ export function SubjectSheetView({
                         <td className="lp-col-notion">
                           <div className="lp-notion-title">{item.title}</div>
                           <div className="lp-notion-chapter">{item.chapter}</div>
+                          <div className="lp-stage-timeline" aria-label="Calendrier des paliers J0 à J+60">
+                            {buildStageSchedule(item, attempts).map((node) => {
+                              const shortDate = isoToDisplayDate(node.plannedDate).slice(0, 5);
+                              const scoreTone =
+                                node.attempt && node.attempt.score < 6
+                                  ? 'is-low'
+                                  : node.attempt && node.attempt.score >= 8
+                                    ? 'is-high'
+                                    : 'is-mid';
+                              const isCurrent = node.state === 'current';
+                              return (
+                                <button
+                                  key={node.stage}
+                                  type="button"
+                                  onClick={() => onStartReview(activeSheet, item)}
+                                  className={`lp-stage-chip is-${node.state} ${
+                                    node.attempt ? scoreTone : ''
+                                  }`}
+                                  title={`${sheetT.stages[node.stage]} — ${isoToDisplayDate(
+                                    node.plannedDate
+                                  )}${
+                                    node.attempt
+                                      ? ` (${node.attempt.score}/10${
+                                          node.attempt.comment ? ` : ${node.attempt.comment}` : ''
+                                        })`
+                                      : ''
+                                  }`}
+                                >
+                                  <span className="lp-stage-chip-name">
+                                    {sheetT.stages[node.stage]}
+                                  </span>
+                                  <span className="lp-stage-chip-meta">
+                                    {node.attempt
+                                      ? `${node.attempt.score}/10`
+                                      : isCurrent
+                                        ? `${shortDate} •`
+                                        : shortDate}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
                           {item.subItems && item.subItems.length > 0 && (
                             <ul className="lp-subitems-list">
                               {item.subItems.map((sub) => (
