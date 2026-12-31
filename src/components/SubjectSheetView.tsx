@@ -60,7 +60,7 @@ export function SubjectSheetView({
 }: SubjectSheetViewProps) {
   const [newSubjectName, setNewSubjectName] = useState('');
   const [newSubjectLang, setNewSubjectLang] = useState<LanguageCode>(profile.defaultLanguage);
-  const [showNewSubject, setShowNewSubject] = useState(false);
+  const [showNewSubject, setShowNewSubject] = useState(sheets.length === 0);
 
   const [itemTitle, setItemTitle] = useState('');
   const [itemChapter, setItemChapter] = useState('');

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { createDemoState } from '../data/demoData';
+import { createEmptyState } from '../data/demoData';
 import { computeNextRevision, toIsoDate } from '../engine/spacedRepetition';
 import type {
   LanguageCode,
@@ -12,20 +12,20 @@ import type {
   SubjectSheet,
 } from '../types/learnPocket';
 
-const STORAGE_KEY = 'learnpocket.state.v1';
+const STORAGE_KEY = 'learnpocket.state.v2';
 
 function loadInitialState(): LearnPocketState {
-  if (typeof window === 'undefined') return createDemoState();
+  if (typeof window === 'undefined') return createEmptyState();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDemoState();
+    if (!raw) return createEmptyState();
     const parsed = JSON.parse(raw) as LearnPocketState;
     if (!parsed || !parsed.profile || !Array.isArray(parsed.sheets)) {
-      return createDemoState();
+      return createEmptyState();
     }
     return parsed;
   } catch {
-    return createDemoState();
+    return createEmptyState();
   }
 }
 
@@ -244,7 +244,7 @@ export function useLearnPocketStore() {
   }, []);
 
   const resetToDemo = useCallback(() => {
-    const fresh = createDemoState();
+    const fresh = createEmptyState();
     setState(fresh);
   }, []);
 

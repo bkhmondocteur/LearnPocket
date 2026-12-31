@@ -2,6 +2,21 @@ import type { LearnPocketState } from '../types/learnPocket';
 import { addDays, toIsoDate } from '../engine/spacedRepetition';
 import { DEFAULT_REMINDER_RULE } from '../engine/reminders';
 
+export function createEmptyState(): LearnPocketState {
+  return {
+    profile: {
+      id: 'student-1',
+      fullName: 'Élève',
+      term: 'Trimestre 1',
+      defaultLanguage: 'fr',
+    },
+    sheets: [],
+    attempts: [],
+    reminderRule: DEFAULT_REMINDER_RULE,
+    reminderLogs: [],
+  };
+}
+
 export function createDemoState(referenceDate: string = toIsoDate()): LearnPocketState {
   const yesterday = addDays(referenceDate, -1);
   const twoDaysAgo = addDays(referenceDate, -2);
