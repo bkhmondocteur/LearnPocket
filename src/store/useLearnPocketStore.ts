@@ -94,16 +94,30 @@ export function useLearnPocketStore() {
   }, []);
 
   const addItem = useCallback(
-    (sheetId: string, payload: { title: string; chapter: string; notes: string }) => {
+    (
+      sheetId: string,
+      payload: {
+        title: string;
+        chapter: string;
+        notes: string;
+        nextReviewDate?: string;
+        subItems?: string[];
+      }
+    ) => {
       const today = toIsoDate();
+      const targetDate = payload.nextReviewDate || today;
       const newItem: RevisionItem = {
         id: makeId('item'),
         title: payload.title.trim(),
         chapter: payload.chapter.trim(),
         notes: payload.notes.trim(),
         currentStage: 'J0',
-        nextReviewDate: today,
-        status: 'due',
+        nextReviewDate: targetDate,
+        status: targetDate <= today ? 'due' : 'upcoming',
+        subItems: (payload.subItems ?? [])
+          .map((t) => t.trim())
+          .filter(Boolean)
+          .map((title) => ({ id: makeId('sub'), title, done: false })),
       };
       setState((prev) => ({
         ...prev,
@@ -116,6 +130,79 @@ export function useLearnPocketStore() {
     },
     []
   );
+
+  const addSubItem = useCallback((sheetId: string, itemId: string, title: string) => {
+    const clean = title.trim();
+    if (!clean) return;
+    setState((prev) => ({
+      ...prev,
+      sheets: prev.sheets.map((s) =>
+        s.id === sheetId
+          ? {
+              ...s,
+              updatedAt: toIsoDate(),
+              items: s.items.map((item) =>
+                item.id === itemId
+                  ? {
+                      ...item,
+                      subItems: [
+                        ...(item.subItems ?? []),
+                        { id: makeId('sub'), title: clean, done: false },
+                      ],
+                    }
+                  : item
+              ),
+            }
+          : s
+      ),
+    }));
+  }, []);
+
+  const toggleSubItem = useCallback((sheetId: string, itemId: string, subItemId: string) => {
+    setState((prev) => ({
+      ...prev,
+      sheets: prev.sheets.map((s) =>
+        s.id === sheetId
+          ? {
+              ...s,
+              updatedAt: toIsoDate(),
+              items: s.items.map((item) =>
+                item.id === itemId
+                  ? {
+                      ...item,
+                      subItems: (item.subItems ?? []).map((sub) =>
+                        sub.id === subItemId ? { ...sub, done: !sub.done } : sub
+                      ),
+                    }
+                  : item
+              ),
+            }
+          : s
+      ),
+    }));
+  }, []);
+
+  const deleteSubItem = useCallback((sheetId: string, itemId: string, subItemId: string) => {
+    setState((prev) => ({
+      ...prev,
+      sheets: prev.sheets.map((s) =>
+        s.id === sheetId
+          ? {
+              ...s,
+              updatedAt: toIsoDate(),
+              items: s.items.map((item) =>
+                item.id === itemId
+                  ? {
+                      ...item,
+                      subItems: (item.subItems ?? []).filter((sub) => sub.id !== subItemId),
+                    }
+                  : item
+              ),
+            }
+          : s
+      ),
+    }));
+  }, []);
 
   const updateItem = useCallback(
     (sheetId: string, itemId: string, patch: Partial<RevisionItem>) => {
@@ -177,9 +264,16 @@ export function useLearnPocketStore() {
     (
       sheetId: string,
       itemId: string,
-      payload: { score: number; hesitation: boolean; comment: string }
+      payload: {
+        score: number;
+        hesitation: boolean;
+        comment: string;
+        reviewDate?: string;
+        nextReviewDate?: string;
+      }
     ) => {
       const today = toIsoDate();
+      const reviewDate = payload.reviewDate || today;
       setState((prev) => {
         const sheet = prev.sheets.find((s) => s.id === sheetId);
         const item = sheet?.items.find((i) => i.id === itemId);
@@ -189,14 +283,15 @@ export function useLearnPocketStore() {
           item.currentStage,
           payload.score,
           payload.hesitation,
-          today
+          reviewDate
         );
+        const finalNextDate = payload.nextReviewDate || calc.nextReviewDate;
 
         const newAttempt: ReviewAttempt = {
           id: makeId('att'),
           itemId,
           stage: item.currentStage,
-          date: today,
+          date: reviewDate,
           score: Math.max(1, Math.min(10, Math.round(payload.score))),
           comment: payload.comment.trim(),
         };
@@ -213,7 +308,7 @@ export function useLearnPocketStore() {
                       ? {
                           ...i,
                           currentStage: calc.nextStage,
-                          nextReviewDate: calc.nextReviewDate,
+                          nextReviewDate: finalNextDate,
                           status: calc.status,
                           notes: payload.comment.trim() ? payload.comment.trim() : i.notes,
                         }
@@ -255,6 +350,9 @@ export function useLearnPocketStore() {
     updateSheetLanguage,
     deleteSheet,
     addItem,
+    addSubItem,
+    toggleSubItem,
+    deleteSubItem,
     updateItem,
     moveItem,
     deleteItem,

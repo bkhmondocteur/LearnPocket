@@ -26,6 +26,9 @@ export function App() {
     createSheet,
     updateSheetLanguage,
     addItem,
+    addSubItem,
+    toggleSubItem,
+    deleteSubItem,
     moveItem,
     deleteItem,
     recordReview,
@@ -169,6 +172,9 @@ export function App() {
             onCreateSheet={handleCreateSheet}
             onUpdateSheetLanguage={updateSheetLanguage}
             onAddItem={addItem}
+            onAddSubItem={addSubItem}
+            onToggleSubItem={toggleSubItem}
+            onDeleteSubItem={deleteSubItem}
             onMoveItem={moveItem}
             onDeleteItem={deleteItem}
             onStartReview={(sheet, item) => setReviewTarget({ sheet, item })}

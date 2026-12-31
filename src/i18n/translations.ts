@@ -42,6 +42,10 @@ export interface Translations {
     itemTitle: string;
     itemChapter: string;
     itemNotes: string;
+    itemDate: string;
+    subItemsLabel: string;
+    addSubItemPlaceholder: string;
+    addSubItemBtn: string;
     saveItem: string;
     cancel: string;
     averageScore: string;
@@ -69,6 +73,7 @@ export interface Translations {
     commentLabel: string;
     commentPlaceholder: string;
     previewTitle: string;
+    reviewDateLabel: string;
     previewNextStage: string;
     previewNextDate: string;
     ruleReset: string;
@@ -194,6 +199,10 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       itemTitle: 'Notion / Item',
       itemChapter: 'Chapitre / Unité',
       itemNotes: 'Observations / Indices de rappel',
+      itemDate: 'Date prévue',
+      subItemsLabel: 'Sous-items',
+      addSubItemPlaceholder: 'Ajouter un sous-item...',
+      addSubItemBtn: '+ Sous-item',
       saveItem: 'Enregistrer',
       cancel: 'Annuler',
       averageScore: 'Moyenne matière',
@@ -221,8 +230,9 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       commentLabel: 'Observation courte',
       commentPlaceholder: 'Point bloquant, formule oubliée, exemple à refaire...',
       previewTitle: 'Aperçu de la prochaine échéance',
+      reviewDateLabel: 'Date de révision',
       previewNextStage: 'Prochain palier',
-      previewNextDate: 'Prochaine date',
+      previewNextDate: 'Prochaine date (modifiable)',
       ruleReset: 'Score < 6 ou hésitation → Retour à J+1 (1 jour)',
       ruleStandard: 'Score 6–7 → Palier suivant standard',
       ruleConsolidated: 'Score ≥ 8 → Consolidation (intervalle doublé)',
@@ -364,6 +374,10 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       itemTitle: 'Topic / Item',
       itemChapter: 'Chapter / Unit',
       itemNotes: 'Observations / Recall cues',
+      itemDate: 'Due date',
+      subItemsLabel: 'Sub-items',
+      addSubItemPlaceholder: 'Add a sub-item...',
+      addSubItemBtn: '+ Sub-item',
       saveItem: 'Save',
       cancel: 'Cancel',
       averageScore: 'Subject average',
@@ -391,8 +405,9 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       commentLabel: 'Short observation',
       commentPlaceholder: 'Key blocker, forgotten formula, example to retry...',
       previewTitle: 'Next review preview',
+      reviewDateLabel: 'Review date',
       previewNextStage: 'Next stage',
-      previewNextDate: 'Next date',
+      previewNextDate: 'Next date (editable)',
       ruleReset: 'Score < 6 or hesitation → Reset to J+1 (1 day)',
       ruleStandard: 'Score 6–7 → Standard next stage',
       ruleConsolidated: 'Score ≥ 8 → Consolidated (doubled interval)',
@@ -534,6 +549,10 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       itemTitle: 'المفهوم / العنصر',
       itemChapter: 'المحور / الدرس',
       itemNotes: 'ملاحظات / مفاتيح التذكر',
+      itemDate: 'التاريخ المبرمج',
+      subItemsLabel: 'عناصر فرعية',
+      addSubItemPlaceholder: 'إضافة عنصر فرعي...',
+      addSubItemBtn: '+ عنصر فرعي',
       saveItem: 'حفظ',
       cancel: 'إلغاء',
       averageScore: 'معدل المادة',
@@ -561,8 +580,9 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       commentLabel: 'ملاحظة قصيرة',
       commentPlaceholder: 'نقطة صعوبة، قاعدة منسية، تمرين للإعادة...',
       previewTitle: 'معاينة الموعد القادم',
+      reviewDateLabel: 'تاريخ المراجعة',
       previewNextStage: 'المرحلة القادمة',
-      previewNextDate: 'التاريخ القادم',
+      previewNextDate: 'التاريخ القادم (قابل للتعديل)',
       ruleReset: 'نقطة < 6 أو تردد ← العودة إلى J+1 (يوم واحد)',
       ruleStandard: 'نقطة 6–7 ← المرحلة الموالية القياسية',
       ruleConsolidated: 'نقطة ≥ 8 ← تثبيت ومضاعفة الفاصل الزمني',

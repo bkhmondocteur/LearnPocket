@@ -14,6 +14,7 @@ import {
   getItemAttempts,
   getItemTrend,
   getSheetAverageScore,
+  toIsoDate,
 } from '../engine/spacedRepetition';
 import { TRANSLATIONS, type Translations } from '../i18n/translations';
 import type {
@@ -35,8 +36,11 @@ interface SubjectSheetViewProps {
   onUpdateSheetLanguage: (sheetId: string, language: LanguageCode) => void;
   onAddItem: (
     sheetId: string,
-    payload: { title: string; chapter: string; notes: string }
+    payload: { title: string; chapter: string; notes: string; nextReviewDate?: string }
   ) => void;
+  onAddSubItem: (sheetId: string, itemId: string, title: string) => void;
+  onToggleSubItem: (sheetId: string, itemId: string, subItemId: string) => void;
+  onDeleteSubItem: (sheetId: string, itemId: string, subItemId: string) => void;
   onMoveItem: (sheetId: string, itemId: string, direction: 'up' | 'down') => void;
   onDeleteItem: (sheetId: string, itemId: string) => void;
   onStartReview: (sheet: SubjectSheet, item: RevisionItem) => void;
@@ -53,6 +57,9 @@ export function SubjectSheetView({
   onCreateSheet,
   onUpdateSheetLanguage,
   onAddItem,
+  onAddSubItem,
+  onToggleSubItem,
+  onDeleteSubItem,
   onMoveItem,
   onDeleteItem,
   onStartReview,
@@ -65,6 +72,9 @@ export function SubjectSheetView({
   const [itemTitle, setItemTitle] = useState('');
   const [itemChapter, setItemChapter] = useState('');
   const [itemNotes, setItemNotes] = useState('');
+  const [itemDate, setItemDate] = useState(() => toIsoDate());
+  const [subDrafts, setSubDrafts] = useState<Record<string, string>>({});
+  const [openSubInputId, setOpenSubInputId] = useState<string | null>(null);
 
   const activeSheet = sheets.find((s) => s.id === activeSheetId) ?? sheets[0];
   const sheetT = activeSheet ? TRANSLATIONS[activeSheet.language] : t;
@@ -87,10 +97,21 @@ export function SubjectSheetView({
       title: itemTitle,
       chapter: itemChapter || 'Général',
       notes: itemNotes,
+      nextReviewDate: itemDate || toIsoDate(),
     });
     setItemTitle('');
     setItemChapter('');
     setItemNotes('');
+    setItemDate(toIsoDate());
+  };
+
+  const handleAddSubItem = (e: React.FormEvent, itemId: string) => {
+    e.preventDefault();
+    if (!activeSheet) return;
+    const text = subDrafts[itemId] ?? '';
+    if (!text.trim()) return;
+    onAddSubItem(activeSheet.id, itemId, text);
+    setSubDrafts((prev) => ({ ...prev, [itemId]: '' }));
   };
 
   return (
@@ -225,6 +246,14 @@ export function SubjectSheetView({
               onChange={(e) => setItemChapter(e.target.value)}
             />
             <input
+              type="date"
+              className="lp-input"
+              aria-label={sheetT.subject.itemDate}
+              title={sheetT.subject.itemDate}
+              value={itemDate}
+              onChange={(e) => setItemDate(e.target.value || toIsoDate())}
+            />
+            <input
               type="text"
               className="lp-input"
               placeholder={sheetT.subject.itemNotes}
@@ -268,6 +297,67 @@ export function SubjectSheetView({
                         <td className="lp-col-notion">
                           <div className="lp-notion-title">{item.title}</div>
                           <div className="lp-notion-chapter">{item.chapter}</div>
+                          {item.subItems && item.subItems.length > 0 && (
+                            <ul className="lp-subitems-list">
+                              {item.subItems.map((sub) => (
+                                <li key={sub.id} className="lp-subitem-row">
+                                  <label className="lp-subitem-check">
+                                    <input
+                                      type="checkbox"
+                                      checked={sub.done}
+                                      onChange={() =>
+                                        onToggleSubItem(activeSheet.id, item.id, sub.id)
+                                      }
+                                    />
+                                    <span className={sub.done ? 'is-done' : ''}>
+                                      {sub.title}
+                                    </span>
+                                  </label>
+                                  <button
+                                    type="button"
+                                    className="lp-subitem-del"
+                                    onClick={() =>
+                                      onDeleteSubItem(activeSheet.id, item.id, sub.id)
+                                    }
+                                    aria-label={sheetT.subject.deleteItem}
+                                  >
+                                    ×
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                          {openSubInputId === item.id ? (
+                            <form
+                              className="lp-subitem-form"
+                              onSubmit={(e) => handleAddSubItem(e, item.id)}
+                            >
+                              <input
+                                type="text"
+                                className="lp-input lp-input-compact"
+                                placeholder={sheetT.subject.addSubItemPlaceholder}
+                                value={subDrafts[item.id] ?? ''}
+                                onChange={(e) =>
+                                  setSubDrafts((prev) => ({
+                                    ...prev,
+                                    [item.id]: e.target.value,
+                                  }))
+                                }
+                                autoFocus
+                              />
+                              <button type="submit" className="lp-btn lp-btn-sm lp-btn-secondary">
+                                +
+                              </button>
+                            </form>
+                          ) : (
+                            <button
+                              type="button"
+                              className="lp-subitem-trigger"
+                              onClick={() => setOpenSubInputId(item.id)}
+                            >
+                              {sheetT.subject.addSubItemBtn}
+                            </button>
+                          )}
                         </td>
                         <td className="lp-col-stage">
                           <span className={`lp-badge lp-status-${item.status}`}>

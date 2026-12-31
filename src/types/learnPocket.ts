@@ -22,6 +22,12 @@ export interface StudentProfile {
   defaultLanguage: LanguageCode;
 }
 
+export interface RevisionSubItem {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
 export interface RevisionItem {
   id: string;
   title: string;
@@ -30,6 +36,7 @@ export interface RevisionItem {
   currentStage: RevisionStage;
   nextReviewDate: string; // YYYY-MM-DD
   status: RevisionStatus;
+  subItems?: RevisionSubItem[];
 }
 
 export interface SubjectSheet {

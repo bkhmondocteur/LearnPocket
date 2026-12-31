@@ -625,14 +625,91 @@ body {
 
 .lp-add-item-grid {
   display: grid;
-  grid-template-columns: 2fr 1.2fr 2fr auto;
+  grid-template-columns: 2fr 1.1fr 150px 1.8fr auto;
   gap: 0.6rem;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .lp-add-item-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.lp-input-compact {
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8rem;
+  width: auto;
+}
+
+.lp-subitems-list,
+.lp-modal-subitems,
+.lp-pdf-subitems {
+  list-style: none;
+  padding: 0;
+  margin: 0.35rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+  color: var(--lp-text-muted);
+}
+
+.lp-subitem-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.lp-subitem-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.lp-subitem-check .is-done,
+.lp-modal-subitems .is-done {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.lp-subitem-del {
+  border: none;
+  background: transparent;
+  color: var(--lp-text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0 0.25rem;
+}
+
+.lp-subitem-del:hover {
+  color: var(--lp-danger);
+}
+
+.lp-subitem-form {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+
+.lp-subitem-trigger {
+  margin-top: 0.3rem;
+  border: none;
+  background: transparent;
+  color: var(--lp-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+}
+
+.lp-pdf-subitems {
+  margin-top: 1mm;
+  font-size: 7.2pt;
+  gap: 0.5mm;
 }
 
 .lp-table-wrap {

@@ -148,6 +148,15 @@ export function PdfExportView({
               <td className="lp-pdf-col-idx">{startIndex + i + 1}</td>
               <td className="lp-pdf-col-notion">
                 <strong>{item.title}</strong>
+                {item.subItems && item.subItems.length > 0 && (
+                  <ul className="lp-pdf-subitems">
+                    {item.subItems.map((sub) => (
+                      <li key={sub.id}>
+                        {sub.done ? '☑' : '☐'} {sub.title}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </td>
               <td className="lp-pdf-col-chapter">{item.chapter}</td>
               <td className="lp-pdf-col-stage">{pdfT.stages[item.currentStage]}</td>

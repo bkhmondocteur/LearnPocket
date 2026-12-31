@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, CheckCircle2, RotateCcw, Sparkles, X } from 'lucide-react';
-import { computeNextRevision } from '../engine/spacedRepetition';
+import { computeNextRevision, toIsoDate } from '../engine/spacedRepetition';
 import type { Translations } from '../i18n/translations';
 import type { RevisionItem, SubjectSheet } from '../types/learnPocket';
 
@@ -10,7 +10,13 @@ interface ReviewModalProps {
   item: RevisionItem | null;
   t: Translations;
   onClose: () => void;
-  onSubmit: (payload: { score: number; hesitation: boolean; comment: string }) => void;
+  onSubmit: (payload: {
+    score: number;
+    hesitation: boolean;
+    comment: string;
+    reviewDate: string;
+    nextReviewDate: string;
+  }) => void;
 }
 
 export function ReviewModal({
@@ -25,6 +31,8 @@ export function ReviewModal({
   const [score, setScore] = useState<number>(7);
   const [hesitation, setHesitation] = useState<boolean>(false);
   const [comment, setComment] = useState<string>('');
+  const [reviewDate, setReviewDate] = useState<string>(() => toIsoDate());
+  const [customNextDate, setCustomNextDate] = useState<string>('');
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -33,6 +41,8 @@ export function ReviewModal({
       setScore(7);
       setHesitation(false);
       setComment('');
+      setReviewDate(toIsoDate());
+      setCustomNextDate('');
       dialog.showModal();
     } else if (!isOpen && dialog.open) {
       dialog.close();
@@ -41,8 +51,14 @@ export function ReviewModal({
 
   const preview = useMemo(() => {
     if (!item) return null;
-    return computeNextRevision(item.currentStage, score, hesitation);
-  }, [item, score, hesitation]);
+    return computeNextRevision(item.currentStage, score, hesitation, reviewDate);
+  }, [item, score, hesitation, reviewDate]);
+
+  useEffect(() => {
+    if (preview) {
+      setCustomNextDate(preview.nextReviewDate);
+    }
+  }, [preview?.nextReviewDate]);
 
   if (!item || !sheet) {
     return <dialog ref={dialogRef} className="lp-dialog" />;
@@ -50,7 +66,13 @@ export function ReviewModal({
 
   const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({ score, hesitation, comment });
+    onSubmit({
+      score,
+      hesitation,
+      comment,
+      reviewDate,
+      nextReviewDate: customNextDate || preview?.nextReviewDate || reviewDate,
+    });
     onClose();
   };
 
@@ -98,6 +120,28 @@ export function ReviewModal({
               {t.reviewModal.currentStage} : <strong>{t.stages[item.currentStage]}</strong>
             </span>
           </div>
+          {item.subItems && item.subItems.length > 0 && (
+            <ul className="lp-modal-subitems">
+              {item.subItems.map((sub) => (
+                <li key={sub.id} className={sub.done ? 'is-done' : ''}>
+                  {sub.done ? '✓' : '○'} {sub.title}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="lp-field">
+          <label className="lp-label" htmlFor="review-date">
+            {t.reviewModal.reviewDateLabel}
+          </label>
+          <input
+            id="review-date"
+            type="date"
+            className="lp-input"
+            value={reviewDate}
+            onChange={(e) => setReviewDate(e.target.value || toIsoDate())}
+          />
         </div>
 
         <div className="lp-field">
@@ -162,10 +206,16 @@ export function ReviewModal({
               <span>
                 {t.reviewModal.previewNextStage} : <strong>{t.stages[preview.nextStage]}</strong>
               </span>
-              <span className="lp-preview-date-pill">
+              <label className="lp-preview-date-pill">
                 <Calendar size={14} />
-                {t.reviewModal.previewNextDate} : <strong>{preview.nextReviewDate}</strong>
-              </span>
+                <span>{t.reviewModal.previewNextDate} :</span>
+                <input
+                  type="date"
+                  className="lp-input lp-input-compact"
+                  value={customNextDate}
+                  onChange={(e) => setCustomNextDate(e.target.value)}
+                />
+              </label>
             </div>
           </div>
         )}

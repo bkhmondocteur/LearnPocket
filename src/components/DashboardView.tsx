@@ -176,6 +176,15 @@ export function DashboardView({
                         : t.dashboard.noScoreYet}
                     </span>
                   </div>
+                  {item.subItems && item.subItems.length > 0 && (
+                    <ul className="lp-modal-subitems">
+                      {item.subItems.map((sub) => (
+                        <li key={sub.id} className={sub.done ? 'is-done' : ''}>
+                          {sub.done ? '✓' : '○'} {sub.title}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {item.notes && <p className="lp-queue-notes">{item.notes}</p>}
                 </div>
 
