@@ -1646,3 +1646,87 @@ body {
     transform: translateY(0);
   }
 }
+
+/* Strict 4/8px Grid, 44px Touch Targets, Tabular Nums, Focus-Visible & Skeleton */
+body {
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Arabic', system-ui, -apple-system,
+    sans-serif;
+}
+
+.lp-main {
+  padding: 24px;
+}
+
+@media (max-width: 820px) {
+  .lp-main {
+    padding: 16px;
+  }
+}
+
+.lp-btn,
+.lp-input,
+.lp-select,
+.lp-score-btn,
+.lp-bottom-btn {
+  min-height: 44px;
+}
+
+.lp-btn-sm,
+.lp-input-compact {
+  min-height: 36px;
+}
+
+.lp-icon-btn {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lp-primary);
+  outline-offset: 2px;
+}
+
+.lp-kpi-value,
+.lp-table,
+.lp-mini-score,
+.lp-score-btn,
+.lp-pdf-table,
+.lp-stat-chip {
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-add-item-grid {
+  align-items: end;
+}
+
+.lp-add-item-submit {
+  display: flex;
+  align-items: flex-end;
+}
+
+.lp-skeleton-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--lp-primary-soft);
+  color: var(--lp-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.lp-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: lp-spin 0.7s linear infinite;
+}
+
+@keyframes lp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

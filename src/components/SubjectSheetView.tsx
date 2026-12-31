@@ -250,10 +250,14 @@ export function SubjectSheetView({
             </div>
           </div>
 
-          {/* Add new notion form */}
+          {/* Add new notion form with visible labels */}
           <form className="lp-add-item-grid" onSubmit={handleAddItem} noValidate>
             <div className="lp-field">
+              <label className="lp-label" htmlFor="new-item-title">
+                {sheetT.subject.itemTitle} *
+              </label>
               <input
+                id="new-item-title"
                 type="text"
                 className={`lp-input ${itemTitleError ? 'is-invalid' : ''}`}
                 placeholder={sheetT.subject.itemTitle}
@@ -265,29 +269,45 @@ export function SubjectSheetView({
               />
               {itemTitleError && <span className="lp-field-error">{itemTitleError}</span>}
             </div>
-            <input
-              type="text"
-              className="lp-input"
-              placeholder={sheetT.subject.itemChapter}
-              value={itemChapter}
-              onChange={(e) => setItemChapter(e.target.value)}
-            />
+            <div className="lp-field">
+              <label className="lp-label" htmlFor="new-item-chapter">
+                {sheetT.subject.itemChapter}
+              </label>
+              <input
+                id="new-item-chapter"
+                type="text"
+                className="lp-input"
+                placeholder={sheetT.subject.itemChapter}
+                value={itemChapter}
+                onChange={(e) => setItemChapter(e.target.value)}
+              />
+            </div>
             <DateInputFR
+              id="new-item-date"
+              label={sheetT.subject.itemDate}
               value={itemDate}
               onChange={(iso) => setItemDate(iso)}
               ariaLabel={sheetT.subject.itemDate}
             />
-            <input
-              type="text"
-              className="lp-input"
-              placeholder={sheetT.subject.itemNotes}
-              value={itemNotes}
-              onChange={(e) => setItemNotes(e.target.value)}
-            />
-            <button type="submit" className="lp-btn lp-btn-primary">
-              <Plus size={16} />
-              {sheetT.subject.addItem}
-            </button>
+            <div className="lp-field">
+              <label className="lp-label" htmlFor="new-item-notes">
+                {sheetT.subject.itemNotes}
+              </label>
+              <input
+                id="new-item-notes"
+                type="text"
+                className="lp-input"
+                placeholder={sheetT.subject.itemNotes}
+                value={itemNotes}
+                onChange={(e) => setItemNotes(e.target.value)}
+              />
+            </div>
+            <div className="lp-add-item-submit">
+              <button type="submit" className="lp-btn lp-btn-primary">
+                <Plus size={16} />
+                {sheetT.subject.addItem}
+              </button>
+            </div>
           </form>
 
           {activeSheet.items.length > 0 && (

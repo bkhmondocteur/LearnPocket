@@ -273,7 +273,14 @@ export function PdfExportView({
           </strong>
         </span>
 
-        {lot1Pagination.exceedsTwoPages && (
+        {isGenerating && (
+        <div className="lp-skeleton-bar lp-no-print" role="status" aria-live="polite">
+          <span className="lp-spinner" />
+          <span>{t.pdf.generating}</span>
+        </div>
+      )}
+
+      {lot1Pagination.exceedsTwoPages && (
           <div className="lp-filter-pills">
             <button
               type="button"
@@ -292,6 +299,13 @@ export function PdfExportView({
           </div>
         )}
       </div>
+
+      {isGenerating && (
+        <div className="lp-skeleton-bar lp-no-print" role="status" aria-live="polite">
+          <span className="lp-spinner" />
+          <span>{t.pdf.generating}</span>
+        </div>
+      )}
 
       {lot1Pagination.exceedsTwoPages && (
         <div className="lp-alert lp-alert-warning lp-no-print">
