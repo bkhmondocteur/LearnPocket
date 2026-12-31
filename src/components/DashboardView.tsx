@@ -1,5 +1,13 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Clock, Play, Sparkles } from 'lucide-react';
+import {
+  AlertTriangle,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Play,
+  Search,
+  Sparkles,
+} from 'lucide-react';
 import { getUrgentReviewQueue } from '../engine/spacedRepetition';
 import type { Translations } from '../i18n/translations';
 import type { ReviewAttempt, RevisionItem, SubjectSheet } from '../types/learnPocket';
@@ -10,6 +18,7 @@ interface DashboardViewProps {
   t: Translations;
   onStartReview: (sheet: SubjectSheet, item: RevisionItem) => void;
   onOpenSheet: (sheetId: string) => void;
+  onGoToSubjects: () => void;
 }
 
 export function DashboardView({
@@ -18,21 +27,30 @@ export function DashboardView({
   t,
   onStartReview,
   onOpenSheet,
+  onGoToSubjects,
 }: DashboardViewProps) {
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const fullQueue = useMemo(
     () => getUrgentReviewQueue(sheets, attempts),
     [sheets, attempts]
   );
 
-  const filteredQueue = useMemo(
-    () =>
-      selectedSubjectId === 'all'
-        ? fullQueue
-        : fullQueue.filter((e) => e.sheet.id === selectedSubjectId),
-    [fullQueue, selectedSubjectId]
-  );
+  const filteredQueue = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return fullQueue.filter((e) => {
+      if (selectedSubjectId !== 'all' && e.sheet.id !== selectedSubjectId) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        e.item.title.toLowerCase().includes(q) ||
+        e.item.chapter.toLowerCase().includes(q) ||
+        e.sheet.subjectName.toLowerCase().includes(q)
+      );
+    });
+  }, [fullQueue, selectedSubjectId, searchQuery]);
 
   const stats = useMemo(() => {
     const overdue = fullQueue.filter((e) => e.daysDelta < 0).length;
@@ -98,33 +116,56 @@ export function DashboardView({
         </div>
       </div>
 
-      <div className="lp-filter-pills">
-        <button
-          type="button"
-          className={`lp-pill ${selectedSubjectId === 'all' ? 'is-active' : ''}`}
-          onClick={() => setSelectedSubjectId('all')}
-        >
-          {t.dashboard.filterAllSubjects} ({fullQueue.length})
-        </button>
-        {sheets.map((s) => {
-          const count = fullQueue.filter((e) => e.sheet.id === s.id).length;
-          return (
-            <button
-              key={s.id}
-              type="button"
-              className={`lp-pill ${selectedSubjectId === s.id ? 'is-active' : ''}`}
-              onClick={() => setSelectedSubjectId(s.id)}
-            >
-              {s.subjectName} ({count})
-            </button>
-          );
-        })}
+      <div className="lp-filter-bar">
+        <div className="lp-filter-pills">
+          <button
+            type="button"
+            className={`lp-pill ${selectedSubjectId === 'all' ? 'is-active' : ''}`}
+            onClick={() => setSelectedSubjectId('all')}
+          >
+            {t.dashboard.filterAllSubjects} ({fullQueue.length})
+          </button>
+          {sheets.map((s) => {
+            const count = fullQueue.filter((e) => e.sheet.id === s.id).length;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                className={`lp-pill ${selectedSubjectId === s.id ? 'is-active' : ''}`}
+                onClick={() => setSelectedSubjectId(s.id)}
+              >
+                {s.subjectName} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="lp-search-wrap">
+          <Search size={15} className="lp-search-icon" />
+          <input
+            type="search"
+            className="lp-input lp-search-input"
+            placeholder="Rechercher une notion..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
       </div>
 
       {filteredQueue.length === 0 ? (
         <div className="lp-empty-card">
-          <CheckCircle2 size={32} className="lp-text-success" />
+          <CheckCircle2 size={36} className="lp-text-success" />
           <p>{t.dashboard.emptyQueue}</p>
+          {sheets.length === 0 && (
+            <button
+              type="button"
+              className="lp-btn lp-btn-primary"
+              onClick={onGoToSubjects}
+            >
+              <BookOpen size={16} />
+              {t.subject.newSubject}
+            </button>
+          )}
         </div>
       ) : (
         <div className="lp-queue-list">

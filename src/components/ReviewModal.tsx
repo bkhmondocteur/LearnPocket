@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar, CheckCircle2, RotateCcw, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, RotateCcw, Sparkles, X } from 'lucide-react';
 import { computeNextRevision, toIsoDate } from '../engine/spacedRepetition';
 import type { Translations } from '../i18n/translations';
 import type { RevisionItem, SubjectSheet } from '../types/learnPocket';
+import { DateInputFR } from './DateInputFR';
 
 interface ReviewModalProps {
   isOpen: boolean;
@@ -131,18 +132,12 @@ export function ReviewModal({
           )}
         </div>
 
-        <div className="lp-field">
-          <label className="lp-label" htmlFor="review-date">
-            {t.reviewModal.reviewDateLabel}
-          </label>
-          <input
-            id="review-date"
-            type="date"
-            className="lp-input"
-            value={reviewDate}
-            onChange={(e) => setReviewDate(e.target.value || toIsoDate())}
-          />
-        </div>
+        <DateInputFR
+          id="review-date"
+          label={t.reviewModal.reviewDateLabel}
+          value={reviewDate}
+          onChange={(iso) => setReviewDate(iso)}
+        />
 
         <div className="lp-field">
           <label className="lp-label">{t.reviewModal.scoreLabel}</label>
@@ -206,16 +201,15 @@ export function ReviewModal({
               <span>
                 {t.reviewModal.previewNextStage} : <strong>{t.stages[preview.nextStage]}</strong>
               </span>
-              <label className="lp-preview-date-pill">
-                <Calendar size={14} />
+              <div className="lp-preview-date-pill">
                 <span>{t.reviewModal.previewNextDate} :</span>
-                <input
-                  type="date"
-                  className="lp-input lp-input-compact"
-                  value={customNextDate}
-                  onChange={(e) => setCustomNextDate(e.target.value)}
+                <DateInputFR
+                  compact
+                  value={customNextDate || preview.nextReviewDate}
+                  onChange={(iso) => setCustomNextDate(iso)}
+                  ariaLabel={t.reviewModal.previewNextDate}
                 />
-              </label>
+              </div>
             </div>
           </div>
         )}

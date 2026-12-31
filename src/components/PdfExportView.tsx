@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
-import { AlertTriangle, FileDown, Layers, Printer } from 'lucide-react';
+import { AlertTriangle, BookOpen, FileDown, Layers, Printer } from 'lucide-react';
 import { buildPdfFilename, paginateForTwoPages } from '../engine/pdfPagination';
 import { getLatestAttempt } from '../engine/spacedRepetition';
 import { TRANSLATIONS, type Translations } from '../i18n/translations';
@@ -19,6 +19,7 @@ interface PdfExportViewProps {
   attempts: ReviewAttempt[];
   initialSheetId: string;
   t: Translations;
+  onGoToSubjects: () => void;
 }
 
 export function PdfExportView({
@@ -27,6 +28,7 @@ export function PdfExportView({
   attempts,
   initialSheetId,
   t,
+  onGoToSubjects,
 }: PdfExportViewProps) {
   const [selectedSheetId, setSelectedSheetId] = useState(initialSheetId);
   const activeSheet = sheets.find((s) => s.id === selectedSheetId) ?? sheets[0];
@@ -172,7 +174,24 @@ export function PdfExportView({
     </table>
   );
 
-  if (!activeSheet) return null;
+  if (!activeSheet) {
+    return (
+      <section className="lp-section">
+        <div className="lp-empty-card">
+          <FileDown size={36} />
+          <p>{t.subject.noItems}</p>
+          <button
+            type="button"
+            className="lp-btn lp-btn-primary"
+            onClick={onGoToSubjects}
+          >
+            <BookOpen size={16} />
+            {t.subject.newSubject}
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   const baseOffset =
     activeLot === 2 && lot1Pagination.exceedsTwoPages

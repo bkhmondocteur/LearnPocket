@@ -5,6 +5,7 @@ import {
   FileDown,
   Minus,
   Plus,
+  Search,
   Sparkles,
   Trash2,
   TrendingDown,
@@ -17,6 +18,8 @@ import {
   toIsoDate,
 } from '../engine/spacedRepetition';
 import { TRANSLATIONS, type Translations } from '../i18n/translations';
+import { isoToDisplayDate } from '../utils/dateFormat';
+import { DateInputFR } from './DateInputFR';
 import type {
   LanguageCode,
   ReviewAttempt,
@@ -33,6 +36,7 @@ interface SubjectSheetViewProps {
   t: Translations;
   onSelectSheet: (sheetId: string) => void;
   onCreateSheet: (subjectName: string, language: LanguageCode) => void;
+  onDeleteSheet: (sheetId: string, sheetName: string) => void;
   onUpdateSheetLanguage: (sheetId: string, language: LanguageCode) => void;
   onAddItem: (
     sheetId: string,
@@ -42,7 +46,7 @@ interface SubjectSheetViewProps {
   onToggleSubItem: (sheetId: string, itemId: string, subItemId: string) => void;
   onDeleteSubItem: (sheetId: string, itemId: string, subItemId: string) => void;
   onMoveItem: (sheetId: string, itemId: string, direction: 'up' | 'down') => void;
-  onDeleteItem: (sheetId: string, itemId: string) => void;
+  onDeleteItem: (sheetId: string, itemId: string, itemTitle: string) => void;
   onStartReview: (sheet: SubjectSheet, item: RevisionItem) => void;
   onGoToPdf: (sheetId: string) => void;
 }
@@ -55,6 +59,7 @@ export function SubjectSheetView({
   t,
   onSelectSheet,
   onCreateSheet,
+  onDeleteSheet,
   onUpdateSheetLanguage,
   onAddItem,
   onAddSubItem,
@@ -73,6 +78,8 @@ export function SubjectSheetView({
   const [itemChapter, setItemChapter] = useState('');
   const [itemNotes, setItemNotes] = useState('');
   const [itemDate, setItemDate] = useState(() => toIsoDate());
+  const [itemTitleError, setItemTitleError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [subDrafts, setSubDrafts] = useState<Record<string, string>>({});
   const [openSubInputId, setOpenSubInputId] = useState<string | null>(null);
 
@@ -92,7 +99,12 @@ export function SubjectSheetView({
 
   const handleAddItem = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeSheet || !itemTitle.trim()) return;
+    if (!activeSheet) return;
+    if (!itemTitle.trim()) {
+      setItemTitleError('Veuillez saisir le nom de la notion.');
+      return;
+    }
+    setItemTitleError('');
     onAddItem(activeSheet.id, {
       title: itemTitle,
       chapter: itemChapter || 'Général',
@@ -166,6 +178,16 @@ export function SubjectSheetView({
               <FileDown size={16} />
               {t.subject.exportPdfBtn}
             </button>
+
+            <button
+              type="button"
+              className="lp-icon-btn lp-icon-danger"
+              onClick={() => onDeleteSheet(activeSheet.id, activeSheet.subjectName)}
+              title={t.subject.deleteItem}
+              aria-label={t.subject.deleteItem}
+            >
+              <Trash2 size={15} />
+            </button>
           </div>
         )}
       </div>
@@ -229,15 +251,20 @@ export function SubjectSheetView({
           </div>
 
           {/* Add new notion form */}
-          <form className="lp-add-item-grid" onSubmit={handleAddItem}>
-            <input
-              type="text"
-              className="lp-input"
-              placeholder={sheetT.subject.itemTitle}
-              value={itemTitle}
-              onChange={(e) => setItemTitle(e.target.value)}
-              required
-            />
+          <form className="lp-add-item-grid" onSubmit={handleAddItem} noValidate>
+            <div className="lp-field">
+              <input
+                type="text"
+                className={`lp-input ${itemTitleError ? 'is-invalid' : ''}`}
+                placeholder={sheetT.subject.itemTitle}
+                value={itemTitle}
+                onChange={(e) => {
+                  setItemTitle(e.target.value);
+                  if (itemTitleError) setItemTitleError('');
+                }}
+              />
+              {itemTitleError && <span className="lp-field-error">{itemTitleError}</span>}
+            </div>
             <input
               type="text"
               className="lp-input"
@@ -245,13 +272,10 @@ export function SubjectSheetView({
               value={itemChapter}
               onChange={(e) => setItemChapter(e.target.value)}
             />
-            <input
-              type="date"
-              className="lp-input"
-              aria-label={sheetT.subject.itemDate}
-              title={sheetT.subject.itemDate}
+            <DateInputFR
               value={itemDate}
-              onChange={(e) => setItemDate(e.target.value || toIsoDate())}
+              onChange={(iso) => setItemDate(iso)}
+              ariaLabel={sheetT.subject.itemDate}
             />
             <input
               type="text"
@@ -265,6 +289,19 @@ export function SubjectSheetView({
               {sheetT.subject.addItem}
             </button>
           </form>
+
+          {activeSheet.items.length > 0 && (
+            <div className="lp-search-wrap">
+              <Search size={15} className="lp-search-icon" />
+              <input
+                type="search"
+                className="lp-input lp-search-input"
+                placeholder="Filtrer les notions, chapitres ou sous-items..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          )}
 
           {/* Items Table — NO "Matière" column to maximize Notion & Observations */}
           {activeSheet.items.length === 0 ? (
@@ -287,7 +324,18 @@ export function SubjectSheetView({
                   </tr>
                 </thead>
                 <tbody>
-                  {activeSheet.items.map((item, idx) => {
+                  {activeSheet.items
+                    .filter((item) => {
+                      const q = searchQuery.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        item.title.toLowerCase().includes(q) ||
+                        item.chapter.toLowerCase().includes(q) ||
+                        item.notes.toLowerCase().includes(q) ||
+                        (item.subItems ?? []).some((s) => s.title.toLowerCase().includes(q))
+                      );
+                    })
+                    .map((item, idx) => {
                     const itemAttempts = getItemAttempts(item.id, attempts);
                     const trend = getItemTrend(item.id, attempts);
 
@@ -364,7 +412,7 @@ export function SubjectSheetView({
                             {sheetT.stages[item.currentStage]}
                           </span>
                         </td>
-                        <td className="lp-col-date">{item.nextReviewDate}</td>
+                        <td className="lp-col-date">{isoToDisplayDate(item.nextReviewDate)}</td>
                         <td className="lp-col-trend">
                           <span className={`lp-trend lp-trend-${trend}`}>
                             {trend === 'progression' && <TrendingUp size={14} />}
@@ -430,7 +478,7 @@ export function SubjectSheetView({
                             <button
                               type="button"
                               className="lp-icon-btn lp-icon-danger"
-                              onClick={() => onDeleteItem(activeSheet.id, item.id)}
+                              onClick={() => onDeleteItem(activeSheet.id, item.id, item.title)}
                               title={sheetT.subject.deleteItem}
                               aria-label={sheetT.subject.deleteItem}
                             >
