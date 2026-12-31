@@ -16,11 +16,12 @@ export default defineConfig({
         short_name: 'LearnPocket',
         description:
           'Planification et suivi des révisions par répétition espacée et rappel actif, par matière, avec fiches PDF 2 pages recto-verso (FR/EN/AR).',
-        theme_color: '#1e3a5f',
-        background_color: '#f8fafc',
+        theme_color: '#003399',
+        background_color: '#f6f8fc',
         display: 'standalone',
         orientation: 'any',
-        start_url: basePath,
+        id: basePath,
+        start_url: `${basePath}index.html`,
         scope: basePath,
         icons: [
           {
